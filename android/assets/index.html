@@ -12,7 +12,7 @@
 <nav aria-label="Разделы">
 <button id="add" disabled title="Новая запись (Ctrl+M)" aria-label="Добавить запись"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <button class="nav on" id="nav-diary" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18"/><path class="ln" pathLength="1" d="M10 8h5"/><path class="ln" pathLength="1" d="M10 12h5"/></svg></span>Дневник</button>
-<button class="nav" id="nav-about"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg></span>О программе</button>
+<button class="nav" id="nav-about"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path class="tt" d="M12 7.5v.1"/></svg></span>О программе</button>
 <button id="theme" title="Сменить тему" aria-label="Сменить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </nav>
 <main>
@@ -527,8 +527,8 @@ $("egg").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")$("egg-p").click(
 #nav-diary.on .ln+.ln{animation-delay:.45s}
 @keyframes ln{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
 #nav-about.on svg{animation:none;overflow:visible}
-#nav-about.on circle{animation:hop .8s}
-@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-8px)}65%{transform:none}80%{transform:translateY(-3px)}}
+#nav-about.on .tt{animation:hop .9s}
+@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-9px)}65%{transform:none}80%{transform:translateY(-3px)}}
 </style>
 <script>if(window.Android){
 const c=$("color"),h=el("input",{type:"range",id:"hue",min:0,max:359,value:255,ariaLabel:"Свой цвет"});
