@@ -4,10 +4,13 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -15,6 +18,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.window.BackEvent;
+import android.window.OnBackAnimationCallback;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
@@ -23,6 +30,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private String pending;
+    private boolean canBack;
+    private Object backCallback;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -54,6 +63,59 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    private void back(String call) {
+        web.evaluateJavascript("window.appBack&&appBack." + call, null);
+    }
+
+    // Android 8-12: обычная кнопка «назад»
+    @Override
+    public void onBackPressed() {
+        if (canBack) back("go()");
+        else super.onBackPressed();
+    }
+
+    // Android 13+: перехватываем «назад» только когда есть куда возвращаться
+    private void setCanBack(boolean value) {
+        canBack = value;
+        if (Build.VERSION.SDK_INT < 33) return;
+        OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (value && backCallback == null) {
+            OnBackInvokedCallback c = Build.VERSION.SDK_INT >= 34 ? new Predictive() : new OnBackInvokedCallback() {
+                public void onBackInvoked() {
+                    back("go()");
+                }
+            };
+            d.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, c);
+            backCallback = c;
+        } else if (!value && backCallback != null) {
+            d.unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
+    }
+
+    // Android 14+: страница двигается вслед за пальцем
+    private class Predictive implements OnBackAnimationCallback {
+        @Override
+        public void onBackStarted(BackEvent e) {
+            onBackProgressed(e);
+        }
+
+        @Override
+        public void onBackProgressed(BackEvent e) {
+            back("progress(" + e.getProgress() + "," + (e.getSwipeEdge() == BackEvent.EDGE_LEFT) + ")");
+        }
+
+        @Override
+        public void onBackCancelled() {
+            back("cancel()");
+        }
+
+        @Override
+        public void onBackInvoked() {
+            back("go()");
+        }
+    }
+
     @Override
     protected void onPause() {
         web.evaluateJavascript("Object.keys(timers).forEach(write)", null);
@@ -77,6 +139,31 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void canBack(final boolean value) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    setCanBack(value);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void bars(final String color, final boolean light) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    int c = Color.parseColor(color);
+                    getWindow().setStatusBarColor(c);
+                    getWindow().setNavigationBarColor(c);
+                    web.setBackgroundColor(c);
+                    View v = getWindow().getDecorView();
+                    int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    int flags = v.getSystemUiVisibility();
+                    v.setSystemUiVisibility(light ? flags | mask : flags & ~mask);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void save(final String name, final String json) {
             runOnUiThread(new Runnable() {

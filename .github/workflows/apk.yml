@@ -17,8 +17,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.2 >/dev/null 2>&1; then
-            gh release upload v1.2 android/out/diary.apk --clobber
+          if gh release view v2.0 >/dev/null 2>&1; then
+            gh release upload v2.0 android/out/diary.apk --clobber
           else
-            gh release create v1.2 android/out/diary.apk --title "Ежедневник для Android 1.2" --notes "Новые анимации, цвета, обои и пасхалка" --latest
+            gh release create v2.0 android/out/diary.apk --title "Ежедневник для Android 2.0" --notes "Новый дизайн в духе Material 3 Expressive: плавающая навигация, экран настроек, AMOLED-тема, анимации переходов и жест «назад»" --latest
           fi
