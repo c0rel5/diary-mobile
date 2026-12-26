@@ -1,0 +1,24 @@
+name: APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: bash android/build.sh
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.1 >/dev/null 2>&1; then
+            gh release upload v1.1 android/out/diary.apk --clobber
+          else
+            gh release create v1.1 android/out/diary.apk --title "Ежедневник для Android 1.1" --notes "Мобильная версия" --latest
+          fi
