@@ -7,7 +7,7 @@ JAR="$ANDROID_HOME/platforms/android-34/android.jar"
 rm -rf out && mkdir -p out/classes
 "$BT/aapt2" compile --dir res -o out/res.zip
 "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code 6 --version-name 1.2 out/res.zip
+  --min-sdk-version 26 --target-sdk-version 34 --version-code 7 --version-name 1.2 out/res.zip
 javac -encoding UTF-8 -source 1.8 -target 1.8 -classpath "$JAR" -d out/classes java/*.java
 "$BT/d8" --lib "$JAR" --min-api 26 --output out $(find out/classes -name '*.class')
 (cd out && zip -q -j base.apk classes.dex)

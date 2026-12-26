@@ -11,7 +11,7 @@
 <div class="app">
 <nav aria-label="Разделы">
 <button id="add" disabled title="Новая запись (Ctrl+M)" aria-label="Добавить запись"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-<button class="nav on" id="nav-diary" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg></span>Дневник</button>
+<button class="nav on" id="nav-diary" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18"/><path class="ln" pathLength="1" d="M10 8h5"/><path class="ln" pathLength="1" d="M10 12h5"/></svg></span>Дневник</button>
 <button class="nav" id="nav-about"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg></span>О программе</button>
 <button id="theme" title="Сменить тему" aria-label="Сменить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </nav>
@@ -521,12 +521,14 @@ $("egg").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")$("egg-p").click(
 #hue::-webkit-slider-thumb{appearance:none;width:32px;height:32px;border-radius:16px;background:#fff;border:6px solid var(--ink)}@media(max-width:640px){main,.has-wp main{border-radius:0}nav,.has-wp nav{background:var(--bg)}}
 </style>
 <style>
-#nav-diary.on svg{animation:door .9s ease;transform-origin:25% 50%}
-@keyframes door{35%{transform:perspective(70px) rotateY(-65deg) scale(1.2)}65%{transform:perspective(70px) rotateY(18deg)}}
-#nav-about.on svg{animation:hop .9s ease}
-@keyframes hop{20%{transform:scale(1.2,.75)}45%{transform:translateY(-9px) scale(.9,1.15)}70%{transform:scale(1.15,.85)}85%{transform:translateY(-3px)}}
-.hero img{animation:ball 1.4s infinite;transform-origin:50% 100%}
-@keyframes ball{0%,100%{transform:translateY(0) scale(1.08,.9);animation-timing-function:cubic-bezier(.2,.6,.4,1)}12%{transform:translateY(-4px) scale(.96,1.06);animation-timing-function:cubic-bezier(.2,.6,.4,1)}50%{transform:translateY(-26px) scale(1);animation-timing-function:cubic-bezier(.6,0,.8,.4)}90%{transform:translateY(-2px) scale(.96,1.06)}}
+#nav-diary.on svg{animation:none}
+#nav-diary .ln{stroke-dasharray:1}
+#nav-diary.on .ln{animation:ln .4s .1s ease-out backwards}
+#nav-diary.on .ln+.ln{animation-delay:.45s}
+@keyframes ln{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+#nav-about.on svg{animation:none;overflow:visible}
+#nav-about.on circle{animation:hop .8s}
+@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-8px)}65%{transform:none}80%{transform:translateY(-3px)}}
 </style>
 <script>if(window.Android){
 const c=$("color"),h=el("input",{type:"range",id:"hue",min:0,max:359,value:255,ariaLabel:"Свой цвет"});
